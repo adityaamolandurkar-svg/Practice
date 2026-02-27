@@ -4,6 +4,10 @@ description: Banking migration skills — start servers, test API, check state, 
 
 You are working inside the COBOL-to-Web banking migration project at the `Practice/` folder.
 
+**Tech stack:** TypeScript · React · Express
+- Backend: Node.js + TypeScript via `ts-node`, Express framework
+- Frontend: React 18 + TypeScript, bundled with Vite
+
 **Project layout:**
 - `backend/src/server.ts`      → Express API (maps to main.cob)
 - `backend/src/operations.ts`  → Business logic (maps to operations.cob)
@@ -17,23 +21,25 @@ You are working inside the COBOL-to-Web banking migration project at the `Practi
 ## Available Skills
 
 ### /start-backend
-Start the backend API server.
+Start the Express + TypeScript backend API server using `ts-node`.
 
 ```bash
 cd backend && npm run dev
 ```
 
+Runs `ts-node src/server.ts` — no compile step needed, TypeScript executes directly.
 Confirm server is running by checking: `http://localhost:3001/balance`
 
 ---
 
 ### /start-frontend
-Start the React frontend dev server.
+Start the React + TypeScript frontend dev server using Vite.
 
 ```bash
 cd frontend && npm run dev
 ```
 
+Runs Vite which handles TypeScript natively.
 Frontend will be available at: `http://localhost:5173`
 
 ---
@@ -129,7 +135,7 @@ Display how each COBOL module maps to modern code.
 ---
 
 ### /install-deps
-Install all dependencies for both backend and frontend.
+Install all Node.js dependencies for both backend (Express + ts-node) and frontend (React + Vite).
 
 ```bash
 cd backend && npm install && cd ../frontend && npm install
@@ -141,6 +147,6 @@ cd backend && npm install && cd ../frontend && npm install
 Run TypeScript type-checking on both backend and frontend without emitting output.
 
 ```bash
-cd backend && npx tsc --noEmit && echo "Backend: OK" && \
-cd ../frontend && npx tsc --noEmit && echo "Frontend: OK"
+cd backend && npx tsc --noEmit && echo "Backend TypeScript: OK" && \
+cd ../frontend && npx tsc --noEmit && echo "Frontend TypeScript: OK"
 ```
