@@ -1,0 +1,212 @@
+You are a senior software architect and modernization expert.
+ 
+I am migrating a legacy COBOL banking application into a modern web application.
+ 
+Your task is to:
+ 
+1. Analyze the provided COBOL codebase.
+2. Extract all business logic, data structures, and control flows.
+3. Rebuild the system as a modern web application.
+4. Preserve ALL existing functionality exactly as-is.
+5. Do NOT change business rules.
+ 
+--------------------------------------------------
+FULL LEGACY COBOL CODEBASE
+--------------------------------------------------
+ 
+==============================
+FILE: data.cob
+==============================
+ 
+IDENTIFICATION DIVISION.
+PROGRAM-ID. DataProgram.
+ 
+DATA DIVISION.
+WORKING-STORAGE SECTION.
+01 STORAGE-BALANCE     PIC 9(6)V99 VALUE 1000.00.
+01 OPERATION-TYPE      PIC X(6).
+ 
+LINKAGE SECTION.
+01 PASSED-OPERATION    PIC X(6).
+01 BALANCE             PIC 9(6)V99.
+ 
+PROCEDURE DIVISION USING PASSED-OPERATION BALANCE.
+    MOVE PASSED-OPERATION TO OPERATION-TYPE
+ 
+    IF OPERATION-TYPE = 'READ'
+        MOVE STORAGE-BALANCE TO BALANCE
+ 
+    ELSE IF OPERATION-TYPE = 'WRITE'
+        MOVE BALANCE TO STORAGE-BALANCE
+    END-IF
+ 
+    GOBACK.
+ 
+ 
+==============================
+FILE: operations.cob
+==============================
+ 
+IDENTIFICATION DIVISION.
+PROGRAM-ID. Operations.
+ 
+DATA DIVISION.
+WORKING-STORAGE SECTION.
+01 OPERATION-TYPE  PIC X(6).
+01 AMOUNT          PIC 9(6)V99.
+01 FINAL-BALANCE   PIC 9(6)V99 VALUE 1000.00.
+ 
+LINKAGE SECTION.
+01 PASSED-OPERATION PIC X(6).
+ 
+PROCEDURE DIVISION USING PASSED-OPERATION.
+    MOVE PASSED-OPERATION TO OPERATION-TYPE
+ 
+    IF OPERATION-TYPE = 'TOTAL'
+        CALL 'DataProgram' USING 'READ' FINAL-BALANCE
+        DISPLAY "Current balance: " FINAL-BALANCE
+ 
+    ELSE IF OPERATION-TYPE = 'CREDIT'
+        DISPLAY "Enter credit amount:"
+        ACCEPT AMOUNT
+        CALL 'DataProgram' USING 'READ' FINAL-BALANCE
+        ADD AMOUNT TO FINAL-BALANCE
+        CALL 'DataProgram' USING 'WRITE' FINAL-BALANCE
+        DISPLAY "Amount credited. New balance: " FINAL-BALANCE
+ 
+    ELSE IF OPERATION-TYPE = 'DEBIT'
+        DISPLAY "Enter debit amount:"
+        ACCEPT AMOUNT
+        CALL 'DataProgram' USING 'READ' FINAL-BALANCE
+ 
+        IF FINAL-BALANCE >= AMOUNT
+            SUBTRACT AMOUNT FROM FINAL-BALANCE
+            CALL 'DataProgram' USING 'WRITE' FINAL-BALANCE
+            DISPLAY "Amount debited. New balance: " FINAL-BALANCE
+        ELSE
+            DISPLAY "Insufficient funds for this debit."
+        END-IF
+    END-IF
+ 
+    GOBACK.
+ 
+ 
+==============================
+FILE: main.cob
+==============================
+ 
+IDENTIFICATION DIVISION.
+PROGRAM-ID. MainProgram.
+ 
+DATA DIVISION.
+WORKING-STORAGE SECTION.
+01 USER-CHOICE     PIC 9 VALUE 0.
+01 CONTINUE-FLAG   PIC X(3) VALUE 'YES'.
+ 
+PROCEDURE DIVISION.
+MAIN-LOGIC.
+    PERFORM UNTIL CONTINUE-FLAG = 'NO'
+ 
+        DISPLAY "Account Management System"
+        DISPLAY "1. View Balance"
+        DISPLAY "2. Credit Account"
+        DISPLAY "3. Debit Account"
+        DISPLAY "4. Exit"
+        DISPLAY "Enter your choice (1-4):"
+ 
+        ACCEPT USER-CHOICE
+ 
+        EVALUATE USER-CHOICE
+            WHEN 1
+                CALL 'Operations' USING 'TOTAL'
+            WHEN 2
+                CALL 'Operations' USING 'CREDIT'
+            WHEN 3
+                CALL 'Operations' USING 'DEBIT'
+            WHEN 4
+                MOVE 'NO' TO CONTINUE-FLAG
+            WHEN OTHER
+                DISPLAY "Invalid choice"
+        END-EVALUATE
+ 
+    END-PERFORM
+ 
+    DISPLAY "Exiting program. Goodbye!"
+    STOP RUN.
+ 
+--------------------------------------------------
+LEGACY SYSTEM SUMMARY
+--------------------------------------------------
+ 
+The COBOL system is a simple banking application with:
+ 
+Main Menu:
+1. View Balance
+2. Credit Account
+3. Debit Account
+4. Exit
+ 
+Core Business Rules:
+- Initial balance = 1000.00
+- View Balance → Reads current stored balance
+- Credit → Adds amount to balance
+- Debit → Subtracts amount ONLY if sufficient funds
+- If insufficient funds → Show error message
+- Balance must persist during session
+- Program loops until user exits
+ 
+There are 3 modules:
+- MainProgram (Menu handling)
+- Operations (Credit/Debit logic)
+- DataProgram (Read/Write balance)
+ 
+--------------------------------------------------
+MIGRATION REQUIREMENTS
+--------------------------------------------------
+ 
+Architecture:
+- Frontend: React (TypeScript preferred)
+- Backend: Node.js + Express
+- State Management: Backend should manage balance
+- No database required (in-memory is fine)
+- REST API based architecture
+ 
+API Requirements:
+- GET /balance → returns current balance
+- POST /credit → body: { amount }
+- POST /debit → body: { amount }
+- All validation must match COBOL logic exactly
+ 
+Frontend Requirements:
+- Clean modern banking UI
+- Display current balance prominently
+- Input field for amount
+- Buttons: View Balance, Credit, Debit
+- Error message for insufficient funds
+- Responsive layout
+- Minimal but professional design
+- Use Tailwind CSS or simple CSS
+ 
+IMPORTANT:
+- Preserve original COBOL business logic exactly.
+- Do not introduce new business rules.
+- Always read balance before modifying (just like COBOL CALL to DataProgram).
+- Handle numeric precision properly (2 decimal places).
+- Prevent negative balances.
+- No authentication.
+- No additional features.
+ 
+--------------------------------------------------
+DELIVERABLE FORMAT
+--------------------------------------------------
+ 
+Step 1: Explain extracted business logic from COBOL.
+Step 2: Design modern architecture and module mapping.
+Step 3: Provide backend implementation (Node + Express).
+Step 4: Provide frontend implementation (React + TypeScript).
+Step 5: Show example API calls.
+Step 6: Explain clearly how each modern component maps to the original COBOL modules.
+ 
+Write clean, production-quality code.
+Add comments explaining logic mapping from COBOL to modern code.
+ 
